@@ -1,0 +1,1292 @@
+%% ============================================================
+%%  The displacement functional for quantum Markov semigroups
+%%  Manuscript for Journal of Mathematical Physics (AIP)
+%%  C. Balfagon
+%%
+%%  REVTeX 4-1, AIP/JMP class options.  Self-contained draft built
+%%  only from rigorously proven results.
+%%
+%%  Compile:  latex -> bibtex (not needed, manual bib) -> latex x2
+%%  NOTE on class option: 'preprint' is the single-column format AIP
+%%  uses for peer review; switch to 'reprint' for the two-column
+%%  journal look (long displayed equations may then need widetext wrapping).
+%% ============================================================
+\documentclass[%
+ aip,
+ jmp,
+ amsmath,amssymb,
+ preprint,
+]{revtex4-1}
+
+\usepackage{graphicx}
+\usepackage{dcolumn}
+\usepackage{bm}
+\usepackage{amsthm}
+\usepackage{mathtools}
+
+%% Apr 2021: AIP requests the corresponding email be moved after the
+%% affiliations (etoolbox patch from the AIP sample).
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{etoolbox}
+\makeatletter
+\def\@email#1#2{%
+ \endgroup
+ \patchcmd{\titleblock@produce}
+  {\frontmatter@RRAPformat}
+  {\frontmatter@RRAPformat{\produce@RRAP{*#1\href{mailto:#2}{#2}}}\frontmatter@RRAPformat}
+  {}{}
+}%
+\makeatother
+
+% ---- theorem environments (amsthm + REVTeX) -------------------------
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+% ---- macros ---------------------------------------------------------
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\TT}{\mathcal{T}}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\DD}{\mathcal{D}}
+\newcommand{\EP}{\Sigma}                 % entropy-production rate
+\newcommand{\J}{\mathcal{J}}             % displacement functional
+\newcommand{\Rel}{S}                     % Umegaki relative entropy
+\newcommand{\chisq}{\chi^{2}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\KM}{\mathrm{KM}}
+\DeclareMathOperator{\arctanh}{arctanh}
+\DeclareMathOperator{\sech}{sech}
+
+\begin{document}
+
+\title[The displacement functional for quantum Markov semigroups]
+{The displacement functional for quantum Markov semigroups:
+a Cram\'er--Rao bound, a sharp classification, and relaxation anisotropy}
+
+\author{Christian Balfag\'on}
+\thanks{ORCID: 0009-0003-0835-5519}
+\affiliation{Departamento de F\'isica, Universidad de Buenos Aires,
+Buenos Aires, Argentina}
+\email{cb@balfagonresearch.org}
+
+\date{\today}
+
+\keywords{quantum Markov semigroups; relative entropy; entropy production;
+quantum detailed balance; Cram\'er--Rao bound; Kubo--Mori metric}
+
+\begin{abstract}
+For a quantum Markov semigroup $\Phi_t=e^{t\LL}$ with faithful stationary
+state $\sigma$ we study the \emph{displacement functional}
+$\J(\rho_0)=\int_0^\infty D(\Phi_t\rho_0\,\|\,\sigma)\,dt$, the total
+relaxation ``area'' accumulated by a contractive divergence $D$, together
+with the initial entropy-production rate $\EP$ and the initial divergence
+$r_0$.  We prove a Cram\'er--Rao--type inequality $\J\,\EP\ge r_0^2$,
+saturated by purely exponential relaxation, and determine exactly when it
+holds.  For the quadratic ($\chi^2$) divergence the bound holds for every
+quantum-detailed-balance (QDB) generator and every initial state, as a
+direct consequence of self-adjointness; we compute the leading
+non-Gaussian correction.  For the Kullback--Leibler divergence the bound is
+\emph{not} universal: we show that $\J\,\EP\ge r_0^2$ holds for every QDB
+generator and every state if and only if $\dim\HH=2$ and $\sigma=\id/2$, the
+obstruction being a cubic moment $M_3$ that we identify in closed form.  The
+quantifier over generators is necessary: for a fixed generator the bound can
+survive in higher dimensions, the sharp condition being the vanishing of the
+trilinear polarisation of $M_3$ on every relaxation mode.  In the admissible
+case
+we give a fully non-perturbative proof based on the complete monotonicity
+of the squared Bloch radius and a monotonicity lemma for the binary entropy
+profile.  Finally we characterise how far the Kullback--Leibler
+bound can fail under added coherent driving: in the
+strong-coupling limit the displacement ratio converges to an explicit
+quadratic functional, is bounded below by $\lambda_{\min}/\lambda_{\max}$
+for any primitive dissipator, and equals exactly $2/(1+R)$ in dimension
+two, with $R$ the relaxation anisotropy measured in the Kubo--Mori metric.
+The violation is therefore controlled by relaxation anisotropy and is
+unbounded only through a diverging rate ratio or through a Hamiltonian that
+couples a decoherence-free mode into dissipative directions.  The
+displacement functional has a direct operational reading: $r_0$ is the total
+entropy produced during relaxation and $\J/r_0$ is the mean time of
+irreversibility, so the bound states that dissipation cannot be concentrated
+earlier than the initial relaxation time.  It is finite exactly when the
+spectral gap is positive and is bounded above by the modified
+logarithmic-Sobolev constant, placing it within the mixing-time framework
+for quantum Markov semigroups.
+\end{abstract}
+
+\maketitle
+\section{Introduction}
+\label{sec:intro}
+
+The relaxation of an open quantum system toward its stationary state
+$\sigma$ is most often quantified by a single decreasing curve,
+$t\mapsto D(\Phi_t\rho_0\,\|\,\sigma)$, where $D$ is a contractive
+divergence and $\Phi_t=e^{t\LL}$ is the dynamical semigroup.  Two local
+features of this curve are routinely studied: its initial value
+$r_0=D(\rho_0\,\|\,\sigma)$ and its initial slope, the entropy-production
+rate $\EP=-\tfrac{d}{dt}D(\Phi_t\rho_0\,\|\,\sigma)|_{t=0}$
+\cite{Spohn1978,Alicki1976}.  The \emph{global} content of the curve --- how
+much divergence is accumulated over the entire relaxation --- is captured by
+the area underneath it,
+\begin{equation}
+  \J(\rho_0)\;=\;\int_0^\infty D(\Phi_t\rho_0\,\|\,\sigma)\,dt,
+  \label{eq:Jdef}
+\end{equation}
+which we call the \emph{displacement functional}.  It is finite whenever the
+semigroup is primitive, and it has the dimensions of (divergence)$\times$(time);
+for a single exponential mode $D(t)=r_0e^{-\lambda t}$ one has
+$\J=r_0/\lambda$.
+
+These three numbers obey a clean dimensional relation.  Since
+$\J$ has the meaning of (initial value)/(rate) and $\EP/r_0$ has the meaning
+of a rate, the product $\J\,\EP/r_0^2$ is dimensionless and equals unity for
+pure exponential decay.  The natural question is whether it is bounded below
+by unity in general:
+\begin{equation}
+  \J\,\EP\;\ge\;r_0^2 ,
+  \label{eq:CRbound}
+\end{equation}
+a statement that the relaxation never integrates to \emph{less} area than
+its initial-rate exponential.  Inequality~\eqref{eq:CRbound} is a
+time--information uncertainty relation of Cram\'er--Rao type: it says the
+initial rate cannot be large unless either the displacement or the initial
+divergence compensates.  It admits a transparent operational reading
+(Proposition~\ref{prop:moments}): the total entropy produced over the whole
+relaxation is exactly $r_0$, the functional $\J=\int_0^\infty t\,\EP(t)\,dt$
+is the first moment of the entropy-production rate, and \eqref{eq:CRbound} is
+equivalent to the statement that the \emph{mean time of irreversibility}
+$\J/r_0=\langle t\rangle_\EP$ is at least the initial relaxation time
+$1/\lambda(0)$.  In this form it belongs to the family of dissipation--time
+and classical-speed-limit relations
+\cite{FalascoEsposito2020,VanVuSaito2021,DechantSasa2018,Hasegawa2021,BaoHou2025},
+although --- unlike a
+thermodynamic uncertainty relation --- it involves no current fluctuations,
+only the deterministic relaxation curve; the precise structural analogue is
+the Cram\'er--Rao inequality of estimation theory.
+
+This paper establishes when \eqref{eq:CRbound} holds and what governs its
+violation.  Our results are organised around the choice of divergence.
+
+\paragraph{The $\chi^2$ bound (\S\ref{sec:chi2}).}
+For the quadratic divergence $\chisq_\sigma$, \eqref{eq:CRbound} holds for
+\emph{every} quantum-detailed-balance generator and \emph{every} initial
+state.  The reason is structural: a QDB generator is self-adjoint with
+respect to the $\chi^2$ inner product, so $\chisq_\sigma(\Phi_t\rho_0)$ is a
+positive combination of pure exponentials and \eqref{eq:CRbound} reduces to
+Cauchy--Schwarz.  We also compute the leading non-Gaussian correction that
+appears when $\chi^2$ is replaced by relative entropy.
+
+\paragraph{A sharp classification for relative entropy (\S\ref{sec:lcd}).}
+For the Umegaki relative entropy the situation is markedly different.  The
+bound \eqref{eq:CRbound} is \emph{not} universal: there exist QDB generators
+and states for which $\J\,\EP<r_0^2$.  We trace the obstruction to a single
+cubic moment and prove that \eqref{eq:CRbound} holds for every generator and
+every state if and only if $\dim\HH=2$ and $\sigma=\id/2$.  For a fixed
+generator the picture is finer---validity is governed by the trilinear
+polarisation of $M_3$ on the relaxation modes, and we exhibit primitive
+generators in $d=4$ that satisfy the bound universally outside this
+class---so the quantifier over generators in the classification is
+essential.  In the admissible case we give a
+fully non-perturbative proof, valid for arbitrarily large deviations,
+resting on the complete monotonicity of the squared Bloch radius and an
+elementary monotonicity property of the binary-entropy profile.
+
+\paragraph{Relaxation anisotropy (\S\ref{sec:aniso}).}
+Finally we ask how badly the relative-entropy bound can fail once coherent
+driving is added to a detailed-balance dissipator.  In the
+strong-coupling limit the displacement ratio converges to an explicit
+quadratic functional of the initial deviation, with an $O(1/h)$ averaging
+error.  For a \emph{primitive} dissipator the ratio is bounded below by
+$\lambda_{\min}/\lambda_{\max}$, the ratio of its extreme Kubo--Mori decay
+rates; in dimension two it equals exactly $2/(1+R)$ with
+$R=\lambda_{\max}/\lambda_{\min}$.  The violation is thus controlled
+by relaxation anisotropy, and is unbounded only through $R\to\infty$ or
+through a Hamiltonian that couples a decoherence-free mode of the dissipator
+into dissipative directions.  This isolates the precise mechanism behind the
+population/coherence splitting of entropy production
+\cite{SantosLandiPaternostro2019} and complements known results on the
+revival of decay under added Hamiltonians \cite{LaRacuente2022}.
+
+\paragraph{Relation to mixing times (\S\ref{sec:mixing}).}
+The displacement functional sits inside the standard relaxation hierarchy of
+quantum Markov semigroups: it is finite exactly when the spectral gap is
+positive, and a modified logarithmic-Sobolev inequality with constant
+$\alpha$ yields $\J(\rho)\le S(\rho\|\sigma)/(2\alpha)$.  The induced
+\emph{displacement constant} $\kappa=\sup_\rho\J/S$ is squeezed between the
+gap and the MLSI constant, so $\J$ is an integrated relaxation time
+compatible with the mixing-time machinery
+\cite{KastoryanoTemme2013,CarlenMaas2017,BardetRouze2022}, while the
+Cram\'er--Rao bound constrains it from the geometry of a single trajectory.
+
+Throughout, $\HH\cong\C^d$ is finite-dimensional, $\BB(\HH)$ the bounded
+operators, and $\sigma>0$ a faithful state.  We write $S(\rho\|\sigma)
+=\Tr[\rho(\log\rho-\log\sigma)]$ for the Umegaki relative entropy \cite{Umegaki1962,Araki1976}.
+
+% =====================================================================
+\section{Preliminaries}
+\label{sec:prelim}
+
+\subsection{Quantum Markov semigroups and detailed balance}
+
+A quantum Markov semigroup (QMS) is a strongly continuous semigroup
+$\Phi_t=e^{t\LL}$ of completely positive, trace-preserving maps with
+GKLS generator \cite{Lindblad1976,GKS1976,Davies1976}
+\begin{equation}
+  \LL(\rho)=-i[H,\rho]
+  +\sum_k\Bigl(L_k\rho L_k^\dagger-\tfrac12\{L_k^\dagger L_k,\rho\}\Bigr).
+  \label{eq:GKLS}
+\end{equation}
+We assume a unique faithful stationary state $\sigma$, $\LL(\sigma)=0$, and
+that $\Phi_t$ is \emph{primitive} ($\Phi_t\rho\to\sigma$ for every state)~\cite{Frigerio1978,Spohn1977}.
+The dissipative part is denoted $\DD=\LL+i[H,\cdot]$.
+
+The generator satisfies \emph{quantum detailed balance} (QDB) with respect
+to $\sigma$ if its dissipative part $\DD$ is self-adjoint for a
+$\sigma$-weighted inner product of the form
+$\langle X,Y\rangle_s=\Tr[\sigma^{s}X^\dagger\sigma^{1-s}Y]$, $s\in[0,1]$;
+the cases $s=0$ (GNS) and the symmetrised Kubo--Mori (BKM) average are the
+standard choices \cite{KFGV1977,Alicki1976,CarlenMaas2017}.  Self-adjointness with
+respect to such an inner product forces $[H,\sigma]=0$ and makes $\DD$
+diagonalisable with a real spectrum and an orthogonal eigenbasis.  For the
+relative-entropy results (\S\ref{sec:lcd}--\ref{sec:aniso}) we use
+self-adjointness in the Kubo--Mori inner product, the one compatible with
+the Hessian of $S(\cdot\|\sigma)$; for the $\chi^2$ result (\S\ref{sec:chi2})
+we use self-adjointness in the $\chi^2_\sigma$ inner product
+$\langle X,Y\rangle_{\chi^2}=\Tr[X^\dagger\sigma^{-1}Y]$ \cite{TemmeEtAl2010}.
+We do not assume these conditions to be equivalent --- in general they are
+not \cite{CarlenMaas2017} --- as each result below invokes only
+self-adjointness with respect to the single inner product named for it.
+At $\sigma=\id/d$ all these inner products coincide with the Hilbert--Schmidt
+one and the distinctions disappear.  We keep $H$ explicit because
+\S\ref{sec:aniso} studies the effect of a Hamiltonian that does \emph{not}
+commute with $\sigma$.
+
+\subsection{Divergences, entropy production and the Kubo--Mori metric}
+
+We use two contractive divergences.  The Umegaki relative entropy
+$S(\rho\|\sigma)$ and the maximal $\chi^2$-divergence
+\begin{equation}
+  \chisq_\sigma(\rho)=\Tr\bigl[(\rho-\sigma)\,\sigma^{-1}(\rho-\sigma)\bigr],
+  \label{eq:chi2def}
+\end{equation}
+both vanish iff $\rho=\sigma$, are non-increasing along $\Phi_t$, and agree
+to quadratic order near $\sigma$ up to a metric.  Writing $\rho=\sigma+\delta$
+with $\delta$ traceless Hermitian,
+\begin{equation}
+  S(\sigma+\delta\|\sigma)=\tfrac12\langle\delta,\delta\rangle_\KM+O(\delta^3),
+  \qquad
+  \langle X,Y\rangle_\KM=\int_0^\infty
+  \Tr\!\bigl[X^\dagger(\sigma+s)^{-1}Y(\sigma+s)^{-1}\bigr]\,ds,
+  \label{eq:KMmetric}
+\end{equation}
+the Kubo--Mori metric, i.e.\ the Hessian of $S(\cdot\|\sigma)$ at $\sigma$
+\cite{Petz1996}.  The entropy-production rate is
+\begin{equation}
+  \EP(\rho)=-\frac{d}{dt}\,S(\Phi_t\rho\|\sigma)\Big|_{t=0}
+  =-\Tr\bigl[\LL(\rho)(\log\rho-\log\sigma)\bigr]\ge0
+  \label{eq:EPdef}
+\end{equation}
+(Spohn \cite{Spohn1978}); the corresponding $\chi^2$ rate is
+$\EP_{\chi^2}(\rho)=-\tfrac{d}{dt}\chisq_\sigma(\Phi_t\rho)|_{0}$.  For a
+primitive QDB generator $\EP(\rho)\ge0$ vanishes only at $\rho=\sigma$.  We
+stress that $\EP$ denotes throughout the relative-entropy \emph{dissipation}
+rate of Spohn and Alicki \cite{Spohn1978,Alicki1976}; it should not be
+conflated with the entropy-production index of Fagnola and Rebolledo
+\cite{FagnolaRebolledo}, which instead quantifies the deviation from detailed
+balance and vanishes precisely \emph{on} the QDB class studied here.
+
+\subsection{The displacement functional and the basic identity}
+
+\begin{definition}
+For a contractive divergence $D\in\{S,\chisq_\sigma\}$ the displacement
+functional is $\J_D(\rho_0)=\int_0^\infty D(\Phi_t\rho_0\,\|\,\sigma)\,dt$;
+we write $r_0=D(\rho_0\|\sigma)$ and $\EP_D$ for the associated rate.
+\end{definition}
+
+Set $D(t)=D(\Phi_t\rho_0\|\sigma)$, a positive non-increasing function with
+$D(0)=r_0$, $D(\infty)=0$.  Define the instantaneous decay rate
+$\lambda(t)=-D'(t)/D(t)$, so that $D(t)=r_0\exp(-\int_0^t\lambda)$ and
+$\EP_D=\lambda(0)\,r_0$.  The following elementary observation underlies the
+entire paper.
+
+\begin{lemma}[Rate-monotonicity criterion]
+\label{lem:criterion}
+If $\lambda(t)\le\lambda(0)$ for all $t\ge0$, then $\J_D\,\EP_D\ge r_0^2$,
+with equality iff $\lambda$ is constant (pure exponential decay).
+\end{lemma}
+
+\begin{proof}
+$\lambda(t)\le\lambda(0)$ gives $D(t)=r_0e^{-\int_0^t\lambda}
+\ge r_0e^{-\lambda(0)t}$, hence
+$\J_D=\int_0^\infty D\ge r_0/\lambda(0)=r_0^2/\EP_D$.
+\end{proof}
+
+In particular, if $D(t)$ is \emph{log-convex} (so $\lambda$ is
+non-increasing) the bound \eqref{eq:CRbound} holds.  The three sections that
+follow apply this criterion to the two divergences.
+
+Before doing so we record an operational reading of the three quantities,
+which holds for the relative entropy and recasts \eqref{eq:CRbound} as a
+statement about the timing of irreversibility.
+
+\begin{proposition}[Moments of the entropy production]
+\label{prop:moments}
+For a primitive QMS and the relative-entropy divergence,
+\begin{equation}
+  r_0=\int_0^\infty\EP(t)\,dt,\qquad
+  \J=\int_0^\infty t\,\EP(t)\,dt,
+  \label{eq:moments}
+\end{equation}
+where $\EP(t)=\EP(\Phi_t\rho_0)$ is the entropy-production rate along the
+trajectory.  Hence $r_0$ is the \emph{total} entropy produced during
+relaxation, and $\J/r_0=\langle t\rangle_\EP$ is the \emph{mean time of
+irreversibility} --- the centroid of the dissipation.  The Cram\'er--Rao
+bound \eqref{eq:CRbound} is equivalent to
+\begin{equation}
+  \langle t\rangle_\EP\;\ge\;\frac{1}{\lambda(0)}\;=\;\tau_{\mathrm{init}},
+  \label{eq:meantime}
+\end{equation}
+i.e.\ entropy production cannot be concentrated earlier than the initial
+relaxation time, with equality for purely exponential decay.
+\end{proposition}
+
+\begin{proof}
+Since $\EP(t)=-\dot S(t)$ and $S(\infty)=0$, integrating gives
+$\int_0^\infty\EP=S(0)=r_0$ and $S(t)=\int_t^\infty\EP(s)\,ds$.  By Fubini,
+$\J=\int_0^\infty S(t)\,dt=\int_0^\infty\!\!\int_t^\infty\EP(s)\,ds\,dt
+=\int_0^\infty\EP(s)\Bigl(\int_0^s dt\Bigr)ds=\int_0^\infty s\,\EP(s)\,ds$.
+Then $\J\,\EP\ge r_0^2$ reads $r_0\langle t\rangle_\EP\,\lambda(0)r_0\ge r_0^2$,
+i.e.\ $\langle t\rangle_\EP\ge1/\lambda(0)$, using $\EP=\lambda(0)r_0$.
+\end{proof}
+
+The same convexity that underlies Lemma~\ref{lem:criterion} controls not
+only the first moment $\J$ but the entire moment sequence of the
+entropy-production rate.
+
+\begin{proposition}[Exponential moment hierarchy]
+\label{prop:hierarchy}
+Let $M_n=\int_0^\infty t^n\,\EP(t)\,dt$ be the moments of the
+entropy-production rate, and suppose $\lambda(t)\le\lambda(0)$ for all $t\ge0$
+(e.g.\ $S(t)$ log-convex), with $\lambda(0)=\EP/r_0$.  Then
+\begin{equation}
+  M_n\ \ge\ \frac{n!}{\lambda(0)^{\,n}}\,r_0,\qquad n=0,1,2,\dots,
+  \label{eq:hierarchy}
+\end{equation}
+with equality for some \textup(equivalently every\textup) $n\ge1$ iff the
+decay is purely exponential.  The Cram\'er--Rao bound \eqref{eq:CRbound} is
+the case $n=1$, since $M_1=\int_0^\infty t\,\EP\,dt=\J$.
+\end{proposition}
+
+\begin{proof}
+Log-convexity gives $\log S(t)\ge\log r_0-\lambda(0)t$, i.e.\
+$S(t)\ge r_0e^{-\lambda(0)t}$ (the tangent line in log scale).  For $n\ge1$,
+since $t^nS\to0$ at $0$ and $\infty$, integration by parts and this bound
+give
+\[
+  M_n=\int_0^\infty t^n(-\dot S)\,dt=n\!\int_0^\infty t^{n-1}S(t)\,dt
+  \ \ge\ n\,r_0\!\int_0^\infty t^{n-1}e^{-\lambda(0)t}\,dt
+  =\frac{n!}{\lambda(0)^n}\,r_0,
+\]
+while $M_0=\int_0^\infty\EP=r_0$.  Equality forces $S=r_0e^{-\lambda(0)t}$.
+\end{proof}
+
+% =====================================================================
+\section{The $\chi^2$ Cram\'er--Rao bound}
+\label{sec:chi2}
+
+For the quadratic divergence the bound is universal and elementary.
+
+\begin{theorem}[$\chi^2$ displacement bound]
+\label{thm:chi2}
+Let $\LL$ be a QDB generator with faithful stationary state $\sigma$.  Then
+for every initial state $\rho_0$,
+\begin{equation}
+  \J_{\chi^2}(\rho_0)\,\EP_{\chi^2}(\rho_0)\;\ge\;
+  \bigl[\chisq_\sigma(\rho_0)\bigr]^2 ,
+  \label{eq:chi2bound}
+\end{equation}
+with equality iff $\rho_0-\sigma$ lies in a single eigenspace of $\LL$.
+\end{theorem}
+
+\begin{proof}
+On traceless Hermitian deviations the $\chi^2$-divergence is the quadratic
+form $\chisq_\sigma(\sigma+\delta)=\langle\delta,\delta\rangle_{\chi^2}$ with
+$\langle X,Y\rangle_{\chi^2}=\Tr[X\sigma^{-1}Y]$.  QDB makes $\LL$
+self-adjoint for this inner product \cite{TemmeEtAl2010}, so there is a
+$\langle\cdot,\cdot\rangle_{\chi^2}$-orthonormal eigenbasis with $\LL
+v_j=-\lambda_j v_j$, $\lambda_j>0$.  Writing $\delta_0=\sum_j c_j v_j$ and
+$w_j=|c_j|^2$,
+\[
+  \chisq_\sigma(\Phi_t\rho_0)=\sum_j w_j e^{-2\lambda_j t},
+\]
+so $r_0=\sum_j w_j$, $\EP_{\chi^2}=\sum_j2\lambda_j w_j$ and
+$\J_{\chi^2}=\sum_j w_j/(2\lambda_j)$.  Cauchy--Schwarz gives
+\[
+  r_0^2=\Bigl(\sum_j\sqrt{\tfrac{w_j}{2\lambda_j}}\sqrt{2\lambda_j w_j}\Bigr)^2
+  \le\Bigl(\sum_j\tfrac{w_j}{2\lambda_j}\Bigr)\Bigl(\sum_j2\lambda_j w_j\Bigr)
+  =\J_{\chi^2}\,\EP_{\chi^2},
+\]
+with equality iff a single $w_j$ is non-zero.
+\end{proof}
+
+Theorem~\ref{thm:chi2} is sharp and dimension-free, but it is bought with
+the quadratic divergence.  The physically central quantity is the relative
+entropy, whose displacement bound behaves entirely differently.  The gap
+between the two is already visible in the leading correction.
+
+\begin{proposition}[Leading non-Gaussian correction]
+\label{prop:cubic}
+Along a single KM-eigenmode $\delta(t)=e^{-\lambda t}\delta_0$ of a QDB
+generator, the relative-entropy displacement ratio expands as
+\begin{equation}
+  \J\,\EP-r_0^2
+  =-\tfrac{1}{72}\,\|\delta_0\|_\KM^2\,M_3(\delta_0)+O(\delta_0^6),
+  \qquad
+  M_3(\delta)=\sum_i\frac{\delta_i^3}{\sigma_i^2},
+  \label{eq:cubic}
+\end{equation}
+where $\delta_i,\sigma_i$ are the entries of $\delta,\sigma$ in the
+eigenbasis of $\sigma$ for the commuting (diagonal) sector.  The leading
+term is \emph{quintic} in $\delta_0$ ($\|\delta_0\|_\KM^2=O(\delta_0^2)$ and
+$M_3=O(\delta_0^3)$); there is no quartic contribution along a single mode,
+so the remainder is $O(\delta_0^6)$.
+\end{proposition}
+
+\begin{proof}
+The relative entropy of a diagonal deviation expands as
+$S(\sigma+\delta\|\sigma)=\tfrac12\sum_i\delta_i^2/\sigma_i
+-\tfrac16\sum_i\delta_i^3/\sigma_i^2+O(\delta^4)$.  Along the mode,
+$\delta(t)=e^{-\lambda t}\delta_0$, so with $q=\sum_i\delta_{0,i}^2/\sigma_i$
+and $m=M_3(\delta_0)$,
+\[
+  S(t)=\tfrac12 q\,e^{-2\lambda t}-\tfrac16 m\,e^{-3\lambda t}+O(\delta^4).
+\]
+Computing $r_0=S(0)$, $\EP=-S'(0)$ and $\J=\int_0^\infty S$ and expanding
+the product to first order in $m$ gives $\J\,\EP-r_0^2=-\tfrac{1}{72}qm$.
+\end{proof}
+
+Because $M_3(-\delta)=-M_3(\delta)$, the correction \eqref{eq:cubic} has
+\emph{both} signs unless $M_3$ vanishes identically.  The next section turns
+this observation into an exact classification.
+
+% =====================================================================
+\section{The Kullback--Leibler bound: a sharp classification}
+\label{sec:lcd}
+
+\subsection{The obstruction and the classification}
+
+\begin{theorem}[Classification of the relative-entropy bound]
+\label{thm:lcd}
+The Cram\'er--Rao bound $\J\,\EP\ge r_0^2$ holds for \emph{every} primitive
+QDB generator on $\C^d$ with faithful stationary state $\sigma$ and
+\emph{every} initial state if and only if
+\begin{equation}
+  d=2\quad\text{and}\quad \sigma=\tfrac12\,\id .
+\end{equation}
+For every other $(d,\sigma)$ there exist a primitive QDB generator and an
+initial state with $\J\,\EP<r_0^2$.
+\end{theorem}
+
+The quantifier over generators is essential: for a \emph{fixed} generator the
+bound can hold throughout a richer geometry, and we return to this point in
+Remark~\ref{rem:pergen}.  The obstruction that defeats universality is the
+diagonal cubic form of Proposition~\ref{prop:cubic}, whose identical
+vanishing is a purely algebraic condition.
+
+\begin{lemma}[Vanishing of the cubic moment]
+\label{lem:M3}
+Let $c_1,\dots,c_d>0$ and consider the cubic form
+$C(\delta)=\sum_{i=1}^d c_i\,\delta_i^3$ on the hyperplane
+$H=\{\delta\in\R^d:\sum_i\delta_i=0\}$.  Then $C\equiv0$ on $H$ if and only
+if $d=2$ and $c_1=c_2$.
+\end{lemma}
+
+\begin{proof}
+If $d=2$, $H=\{(a,-a)\}$ and $C=(c_1-c_2)a^3$, which vanishes identically iff
+$c_1=c_2$.  Conversely suppose $d\ge3$.  Eliminate $\delta_d=-\sum_{i<d}
+\delta_i$ to obtain a cubic form in the $d-1$ free variables
+$\delta_1,\dots,\delta_{d-1}$:
+\[
+  C=\sum_{i<d}c_i\delta_i^3-c_d\Bigl(\sum_{i<d}\delta_i\Bigr)^3 .
+\]
+The monomial $\delta_1^2\delta_2$ arises only from the expansion of the last
+term, with coefficient $-3c_d$.  Since $c_d>0$ this coefficient is non-zero,
+so $C$ is not the zero polynomial; in particular $C\not\equiv0$ on $H$.
+Hence $C\equiv0$ on $H$ forces $d=2$, and then $c_1=c_2$.
+\end{proof}
+
+\begin{proof}[Proof of necessity in Theorem~\ref{thm:lcd}]
+Apply Lemma~\ref{lem:M3} with $c_i=\sigma_i^{-2}$, so that $C=M_3$ on the
+traceless diagonal sector.  If $(d,\sigma)\neq(2,\id/2)$ then, by
+Lemma~\ref{lem:M3}, $M_3\not\equiv0$, so there is a traceless diagonal
+direction $v$ with $M_3(v)\neq0$; replacing $v$ by $-v$ if necessary we may
+take $M_3(v)>0$.  It remains to exhibit a single primitive QDB generator for
+which $v$ is a relaxation mode.  The depolarizing (reset) generator
+\begin{equation}
+  \LL_\gamma\rho=\gamma\bigl(\sigma\,\Tr\rho-\rho\bigr),\qquad \gamma>0,
+  \label{eq:reset}
+\end{equation}
+is primitive, satisfies detailed balance with respect to $\sigma$
+($W_{ij}=\gamma\sigma_i$ on the diagonal sector, so
+$W_{ij}\sigma_j=W_{ji}\sigma_i$), and relaxes \emph{every} deviation as a
+single mode, $\delta(t)=e^{-\gamma t}\delta_0$.  Taking
+$\rho_0=\sigma+\epsilon v$ and applying Proposition~\ref{prop:cubic},
+\[
+  \J\,\EP-r_0^2
+  =-\tfrac1{72}\,\epsilon^5\,\|v\|_\KM^2\,M_3(v)+O(\epsilon^6)<0
+\]
+for all sufficiently small $\epsilon>0$.  Hence a primitive QDB generator and
+an initial state with $\J\,\EP<r_0^2$ exist whenever $(d,\sigma)\neq
+(2,\id/2)$, which is the necessity claim.
+\end{proof}
+
+\begin{remark}[The bound is a property of the pair, not of $(d,\sigma)$]
+\label{rem:pergen}
+For a \emph{fixed} generator the obstruction is finer than $M_3$ on single
+modes.  A near-eigenmode analysis (writing $\delta_0=\epsilon(v_k+\sum_{l}
+\xi_lv_l)$ and minimising over the mixing $\xi$) shows that the bound holds
+for all sufficiently small states if and only if, for every KM-eigenmode
+$v_k$, the partial trilinear form
+\begin{equation}
+  T(v_k,v_k,\,\cdot\,)\equiv0,\qquad
+  T(x,y,z)=\sum_i\frac{x_iy_iz_i}{\sigma_i^2},
+  \label{eq:trilin}
+\end{equation}
+the symmetric polarisation of $M_3$; the fully mixed components
+$T(v_j,v_k,v_l)$ with distinct indices are dominated by the (positive)
+quadratic Cauchy--Schwarz gap between modes of unequal rate and do not
+obstruct.  Condition \eqref{eq:trilin} can be met outside the LCD class: at
+$\sigma=\id/d$ with $d=4$ there are primitive detailed-balance generators
+with distinct rates whose eigenmodes are Hadamard-type (entries $\pm$), for
+which $T(v_k,v_k,\cdot)\equiv0$ for every $k$; we verify numerically
+(Table~\ref{tab:checks}) that the bound $\J\,\EP\ge r_0^2$ then holds for all
+states even though $(d,\sigma)\neq(2,\id/2)$.  What singles out $(2,\id/2)$ is
+that it is the unique geometry for which \eqref{eq:trilin} holds for
+\emph{every} generator---equivalently $M_3\equiv0$ on the whole sector
+(Lemma~\ref{lem:M3})---which is precisely the quantifier of
+Theorem~\ref{thm:lcd}.
+\end{remark}
+
+The sufficiency direction is non-perturbative and is the content of the next
+subsection.
+
+\subsection{Non-perturbative sufficiency for the qubit}
+
+Fix $d=2$, $\sigma=\id/2$.  Parametrise states by the Bloch vector,
+$\rho=\tfrac12(\id+\bm n\cdot\bm\sigma)$, $|\bm n|=r<1$.  Since
+$\sigma=\id/2$, QDB coincides with self-adjointness of the generator for the
+Hilbert--Schmidt inner product, so on the Bloch sphere the (dissipative)
+generator acts as $\dot{\bm n}=M\bm n$ with $M=M^\top\le0$ a symmetric
+negative-semidefinite matrix.  Diagonalising $M=-\sum_k\Gamma_k\,
+\bm e_k\bm e_k^\top$ with $\Gamma_k\ge0$ and $c_k=\langle\bm e_k,\bm
+n_0\rangle$,
+\begin{equation}
+  u(t):=r(t)^2=\sum_k c_k^2\,e^{-2\Gamma_k t},
+  \label{eq:uCM}
+\end{equation}
+a positive combination of decaying exponentials, hence completely monotone.
+The relative entropy is a function of the radius alone,
+\begin{equation}
+  S(\rho\|\tfrac12\id)=\phi(r),\qquad
+  \phi(r)=\tfrac{1+r}{2}\log(1+r)+\tfrac{1-r}{2}\log(1-r),
+  \label{eq:phidef}
+\end{equation}
+with $\phi(0)=0$, $\phi'(r)=\arctanh r>0$ and $\phi''(r)=(1-r^2)^{-1}>0$.
+
+\begin{lemma}[Entropy-profile monotonicity]
+\label{lem:hmono}
+The function $h(r)=\dfrac{r\,\phi'(r)}{\phi(r)}
+=\dfrac{r\,\arctanh r}{\phi(r)}$ is non-decreasing on $(0,1)$, with
+$h(0^+)=2$ and $h(r)\to\infty$ as $r\to1^-$.
+\end{lemma}
+
+\begin{proof}
+Substitute $r=\tanh a$, $a\in(0,\infty)$.  Using
+$\log(1\pm r)=\pm a-\log\cosh a$ one finds the closed form
+$\phi=a\tanh a-\log\cosh a$, while $\phi'=a$.  Hence
+\[
+  h=\frac{a\tanh a}{a\tanh a-\log\cosh a}=\frac{1}{1-\psi(a)},
+  \qquad \psi(a)=\frac{\log\cosh a}{a\tanh a}=\frac{f(a)}{g(a)},
+\]
+with $f=\log\cosh a$ and $g=a\tanh a$.  Since $\psi\in(\tfrac12,1)$, $h$ is
+non-decreasing iff $\psi$ is.  Both $f$ and $g$ are smooth on $[0,\infty)$
+with $f(0)=g(0)=0$ and $g'(a)=\tanh a+a\sech^2a>0$ on $(0,\infty)$, so the
+monotone form of l'Hospital's rule \cite{AVV} applies: $\psi=f/g$ is
+increasing on $(0,\infty)$ provided $f'/g'$ is.  Now
+\begin{equation}
+  \frac{f'(a)}{g'(a)}=\frac{\tanh a}{\tanh a+a\sech^2a}
+  =\frac{\sinh a\cosh a}{\sinh a\cosh a+a}
+  =\frac{\sinh 2a}{\sinh 2a+2a},
+  \label{eq:fpgp}
+\end{equation}
+and with $w=2a$,
+\[
+  \frac{d}{dw}\,\frac{\sinh w}{\sinh w+w}
+  =\frac{w\cosh w-\sinh w}{(\sinh w+w)^2}>0\qquad(w>0),
+\]
+because $w\cosh w-\sinh w$ vanishes at $w=0$ and has derivative
+$w\sinh w>0$.  Hence $f'/g'$ is increasing, $\psi$ is increasing, and $h$ is
+non-decreasing.  The limits follow from $\phi(r)\sim r^2/2$ as $r\to0$
+(giving $h\to2$) and $\phi(1)=\log2$ with $\arctanh r\to\infty$ (giving
+$h\to\infty$).
+\end{proof}
+
+\begin{theorem}[Non-perturbative qubit bound]
+\label{thm:qubit-np}
+For $d=2$, $\sigma=\id/2$ and any QDB generator, $\J\,\EP\ge r_0^2$ holds for
+every initial state, with equality iff $r_0\to0$ along a single eigenmode.
+\end{theorem}
+
+\begin{proof}
+Write $S(t)=\phi(r(t))$ and $\nu(t)=-\dot u/u$ with $u=r^2$ from
+\eqref{eq:uCM}.  The instantaneous rate factorises:
+\begin{equation}
+  \lambda(t)=-\frac{\dot S}{S}
+  =-\frac{\phi'(r)\,\dot r}{\phi(r)}
+  =-\frac{\dot u}{2u}\cdot\frac{r\,\phi'(r)}{\phi(r)}
+  =\tfrac12\,\nu(t)\,h\bigl(r(t)\bigr).
+  \label{eq:lamfact}
+\end{equation}
+Because $u$ is completely monotone it is log-convex, so $\log u$ is convex
+and $\nu=-(\log u)'$ is non-increasing; moreover $\nu>0$.  By
+Lemma~\ref{lem:hmono} $h$ is non-decreasing and positive, and $r(t)$ is
+decreasing, so $h(r(t))$ is non-increasing in $t$.  The product
+\eqref{eq:lamfact} of two non-negative non-increasing factors is
+non-increasing, hence $\lambda(t)\le\lambda(0)$.  Lemma~\ref{lem:criterion}
+gives $\J\,\EP\ge r_0^2$.  Equality requires $\lambda$ constant, i.e.\ a
+single mode ($u=c^2e^{-2\Gamma t}$) and $h(r(t))$ constant, i.e.\ $r\to0$.
+\end{proof}
+
+Theorem~\ref{thm:qubit-np} closes the classification: the relative-entropy
+Cram\'er--Rao bound is an exact identity of the qubit maximally mixed
+geometry, and for every richer $(d,\sigma)$ it fails---already at third
+order---for a suitable generator (the witness \eqref{eq:reset} of
+Theorem~\ref{thm:lcd}), while for a fixed generator its validity is governed
+by the finer trilinear condition of Remark~\ref{rem:pergen}.  We refer to the
+admissible class $d=2,\sigma=\id/2$ as the
+\emph{log-convex-decay} (LCD) class, since on it every relaxation curve
+$S(t)$ is log-convex.  That such convexity of the relative-entropy relaxation
+curve is a special, non-generic feature is consistent with the classical
+picture: convex entropy decay holds only under a Bochner--Bakry--\'Emery type
+condition \cite{CaputoDaiPraPosta2009}, and relative entropy can already fail
+to decay convexly for three-state generators arbitrarily close to the
+stationary state \cite{Polettini2013}, the regime our cubic obstruction
+controls.  By Proposition~\ref{prop:hierarchy} the entire
+moment hierarchy \eqref{eq:hierarchy} holds on the LCD class, so
+Theorem~\ref{thm:lcd} classifies not merely the bound \eqref{eq:CRbound}
+but the domination of \emph{all} entropy-production moments
+$M_n=\int_0^\infty t^n\EP\,dt$ by the purely exponential profile
+$n!\,\lambda(0)^{-n}r_0$.
+
+% =====================================================================
+\section{Relaxation anisotropy and the violation of the entropy bound}
+\label{sec:aniso}
+
+We now quantify how far the relative-entropy bound can be pushed below unity
+by adding coherent driving $\LL_h=-i[hH,\cdot]+\DD$ to a detailed-balance
+dissipator $\DD$, and identify the controlling quantity.
+
+\subsection{Set-up and the strong-coupling limit}
+
+Take $\sigma=\id/d$, so $\DD$ is unital and the Kubo--Mori metric is
+isotropic; the displacement ratio is invariant under a global rescaling of
+the metric, so we may compute with $G=\id$.  On traceless Hermitian
+deviations the linearised dissipative generator $\hat\DD$ is symmetric
+negative semidefinite, with decay rates $\lambda_j$ and extreme values
+$\lambda_{\min}\le\lambda_{\max}$, while $\hat L_H=-i[H,\cdot]$ is
+antisymmetric (since $[H,\id/d]=0$).  Only the symmetric part contributes to
+$\EP$, so $\EP=\langle\delta_0,B\,\delta_0\rangle$ with $B=-\hat\DD$ is
+independent of $h$; the entire $h$-dependence sits in
+$\J=\tfrac12\langle\delta_0,Y_h\delta_0\rangle$, where $Y_h$ solves the
+Lyapunov equation $\hat L_h^\top Y_h+Y_h\hat L_h=-\id$.
+
+\begin{lemma}[Strong-coupling averaging of the Lyapunov solution]
+\label{lem:averaging}
+Let $\hat\DD=\hat\DD^\top\le0$ and $\hat L_H=-\hat L_H^\top$ act on the real
+inner-product space $V$ of traceless Hermitian deviations, and let $Y_h>0$
+solve $\hat L_h^\top Y_h+Y_h\hat L_h=-\id$ with
+$\hat L_h=\hat\DD+h\hat L_H$.  Let $A=-\overline{\hat\DD}$ be the secular
+average, $\overline{\hat\DD}=\sum_k P_k\hat\DD P_k$ over the spectral
+projections $P_k$ of $\operatorname{ad}_{\hat L_H}$.  Then, in operator norm,
+\begin{equation}
+  Y_h=\tfrac12 A^{+}+O(1/h),
+  \label{eq:Ylimit}
+\end{equation}
+where, for primitive $\hat\DD$, $A=-\overline{\hat\DD}>0$ is invertible on
+$V$ and $A^{+}=A^{-1}$; only in the non-primitive (decoherence-free) case
+does $A$ acquire a kernel, when $A^{+}$ denotes the Moore--Penrose inverse on
+$\operatorname{ran}A$.  For
+$\delta_0\in\ker(\operatorname{ad}_{\hat L_H})$ the convergence of the
+quadratic form is $O(1/h^2)$.
+\end{lemma}
+
+\begin{proof}
+Regard $Y\mapsto Y_h$ as living in the space $\mathrm{Sym}(V)$ with the
+trace inner product.  Define the superoperators $\mathsf S(Y)=\hat\DD
+Y+Y\hat\DD$ and $\mathsf K(Y)=\hat L_H Y-Y\hat L_H$.  Both preserve
+$\mathrm{Sym}(V)$; $\mathsf S$ is self-adjoint with
+$\langle Y,\mathsf S Y\rangle=2\Tr[\hat\DD Y^2]\le0$, and $\mathsf K$
+generates the conjugation $Y\mapsto e^{t\hat L_H}Ye^{-t\hat L_H}$, an
+isometric flow, so $\mathsf K$ is skew-adjoint with $\ker\mathsf K$ the
+commutant of $\hat L_H$ and non-zero eigenvalues $i(\omega_k-\omega_l)\neq0$.
+The Lyapunov equation reads $(\mathsf S-h\mathsf K)Y_h=-\id$ with
+$\id\in\ker\mathsf K$.  Let $\mathsf P$ be the orthogonal projection onto
+$\ker\mathsf K$ and split $Y_h=\mathsf P Y_h+(\id-\mathsf P)Y_h
+=:Y_h^0+Y_h^\perp$.  Since $\mathsf K Y_h^0=0$ and
+$\mathsf K Y_h^\perp\in\operatorname{ran}\mathsf K\perp\ker\mathsf K$, projecting
+the equation gives
+\[
+  -\mathsf P\mathsf S Y_h^0-\mathsf P\mathsf S Y_h^\perp=-\id,
+  \qquad
+  -(\id-\mathsf P)\mathsf S Y_h-h(\id-\mathsf P)\mathsf K Y_h^\perp=0 .
+\]
+The restriction $(\id-\mathsf P)\mathsf K|_{\operatorname{ran}\mathsf K}$ has
+spectrum $\{i(\omega_k-\omega_l):k\neq l\}$, hence is invertible with
+$\bigl\|\bigl[(\id-\mathsf P)\mathsf K\bigr]^{-1}\bigr\|\le\Delta^{-1}$, where
+$\Delta:=\min_{k\neq l}|\omega_k-\omega_l|>0$ is the Bohr-frequency gap of
+$\hat L_H$.  The second relation then gives the explicit estimate
+\[
+  \|Y_h^\perp\|\;\le\;\frac{\|\mathsf S Y_h\|}{h\,\Delta}
+  \;\le\;\frac{2\,\|\hat\DD\|}{h\,\Delta}\,\|Y_h\| ,
+\]
+using $\|\mathsf S\|\le2\|\hat\DD\|$.  Because $A=-\overline{\hat\DD}>0$ by
+primitivity, the leading equation below pins $\|Y_h^0\|\le\|A^{-1}\|$, so
+$\sup_{h\ge h_0}\|Y_h\|<\infty$ and $Y_h^\perp=O(1/h)$ with an explicit
+constant.  Substituting into the
+first, $\mathsf P\mathsf S\mathsf P\,Y_h^0=\id+O(1/h)$.  For
+$Y\in\ker\mathsf K$ (so $e^{t\hat L_H}Ye^{-t\hat L_H}=Y$) the time-average
+representation $\mathsf P(X)=\lim_T\tfrac1T\int_0^T e^{t\hat L_H}X
+e^{-t\hat L_H}\,dt$ gives $\mathsf P(\hat\DD Y)=\bigl(\lim_T\tfrac1T\int_0^T
+\hat\DD(t)\,dt\bigr)Y=\overline{\hat\DD}\,Y$, with $\hat\DD(t)=e^{t\hat L_H}
+\hat\DD\,e^{-t\hat L_H}$, and likewise $\mathsf P(Y\hat\DD)=Y\overline{\hat
+\DD}$; hence $\mathsf P\mathsf S\mathsf P\,Y=\overline{\hat\DD}\,Y
++Y\overline{\hat\DD}=-(AY+YA)$, whence $AY_h^0+Y_h^0A=\id+O(1/h)$ and
+therefore $Y_h^0=\tfrac12A^{+}+O(1/h)$.  This proves \eqref{eq:Ylimit}.  Finally, if
+$\delta_0\in\ker\mathsf K$ then $\mathsf K\delta_0\delta_0^\top$-type cross
+terms vanish: $Y_h^\perp$ maps $\ker\mathsf K$ into its orthogonal
+complement, so $\langle\delta_0,Y_h^\perp\delta_0\rangle=0$ and the quadratic
+form $\langle\delta_0,Y_h\delta_0\rangle=\tfrac12\langle\delta_0,A^{+}
+\delta_0\rangle+O(1/h^2)$.
+\end{proof}
+
+\begin{theorem}[Strong-coupling limit and anisotropy bound]
+\label{thm:aniso}
+Let $\overline{\hat\DD}$ be the secular projection of $\hat\DD$ onto
+$\ker(\operatorname{ad}_{\hat L_H})$ and $A=-\overline{\hat\DD}$.  Then for
+every $\delta_0$, with $O(1/h)$ averaging error,
+\begin{equation}
+  \lim_{h\to\infty}\frac{\J\,\EP}{r_0^2}(\delta_0)
+  =\langle\delta_0,A^{+}\delta_0\rangle\,
+   \langle\delta_0,B\,\delta_0\rangle=:f(\delta_0),
+   \qquad \|\delta_0\|=1.
+   \label{eq:flim}
+\end{equation}
+If $\DD$ is primitive ($\lambda_{\min}>0$, no decoherence-free mode), then
+$A$ is invertible and for every Hamiltonian
+\begin{equation}
+  \inf_{\rho_0}f\;\ge\;\frac{\lambda_{\min}}{\lambda_{\max}} ,
+  \qquad R:=\frac{\lambda_{\max}}{\lambda_{\min}} .
+  \label{eq:lbound}
+\end{equation}
+Consequently the bound of Theorem~\textup{\ref{thm:lcd}} is violated only
+through anisotropy: there is no violation when $\DD$ is isotropic ($R=1$),
+and the violation can be driven to $f\to0$ either by $R\to\infty$ or by a
+Hamiltonian coupling a decoherence-free mode of $\DD$ into dissipative
+directions (the non-primitive case, where $\EP=0$ but $\J<\infty$).
+For $d=2$ the infimum equals exactly $2/(1+R)$
+(Proposition~\textup{\ref{prop:qubit-sharp}}; see Fig.~\ref{fig:ratio}).
+\end{theorem}
+
+\begin{proof}
+Since $\hat L_H$ is antisymmetric it contributes nothing to the symmetric
+part of $\hat L_h$, so $\EP=-\langle\delta_0,(\hat L_h+\hat L_h^\top)
+\delta_0\rangle/2=\langle\delta_0,B\delta_0\rangle$ is independent of $h$,
+and $\J=\tfrac12\langle\delta_0,Y_h\delta_0\rangle$.  By
+Lemma~\ref{lem:averaging}, $\langle\delta_0,Y_h\delta_0\rangle\to
+\tfrac12\langle\delta_0,A^{+}\delta_0\rangle$, giving \eqref{eq:flim} after
+substituting $r_0=\tfrac12\|\delta_0\|^2$.  For the bound, Kantorovich's
+inequality gives $\langle\delta_0,A^{+}\delta_0\rangle\ge\langle\delta_0,
+A\delta_0\rangle^{-1}$ for $\|\delta_0\|=1$, so $f\ge\langle B\rangle/
+\langle A\rangle$.  The secular average $\overline{\hat\DD}=\sum_kP_k
+\hat\DD P_k$ is a pinching of $\hat\DD$, hence its numerical range is
+contained in that of $\hat\DD$; therefore $A$ has spectrum in
+$[\lambda_{\min},\lambda_{\max}]$, and with $\langle B\rangle\ge\lambda_{\min}$,
+$\langle A\rangle\le\lambda_{\max}$ we obtain \eqref{eq:lbound}.  The qubit
+value is Proposition~\ref{prop:qubit-sharp}; the two failure modes are read
+off from $f=\langle A^{+}\rangle\langle B\rangle$, which tends to $0$ as
+$R\to\infty$, and from the non-primitive case where $\langle B\rangle\to0$
+on a decoherence-free mode while $\langle A^{+}\rangle$ stays finite.
+\end{proof}
+
+The statements above are pointwise in $\delta_0$; the following ensures they
+survive the optimisation and match the finite-$h$ numerics.
+
+\begin{proposition}[Uniform convergence and interchange of $\inf$ and $\lim$]
+\label{prop:interchange}
+The convergence \eqref{eq:flim} is uniform on the unit sphere
+$\{\|\delta_0\|=1\}$.  Indeed, by \eqref{eq:Ylimit},
+$\|Y_h-\tfrac12A^{+}\|=O(1/h)$ in operator norm, while $B=-\hat\DD$ and
+$r_0=\tfrac12$ are $h$-independent, so
+\[
+  \sup_{\|\delta_0\|=1}\bigl|f_h(\delta_0)-f(\delta_0)\bigr|
+  \;\le\;2\,\lambda_{\max}\,\bigl\|Y_h-\tfrac12A^{+}\bigr\|\;=\;O(1/h).
+\]
+As the sphere is compact, the infimum is attained and
+\[
+  \lim_{h\to\infty}\ \inf_{\rho_0}\frac{\J\,\EP}{r_0^2}
+  \;=\;\inf_{\rho_0}\ \lim_{h\to\infty}\frac{\J\,\EP}{r_0^2}
+  \;=\;\inf_{\rho_0}f ,
+\]
+so the bound \eqref{eq:lbound} holds for the finite-$h$ infimum up to
+$O(1/h)$.  The same estimate applies to
+Theorem~\ref{thm:qubit-driven}, whose three functionals converge uniformly
+with the explicit $O(1/h)$ rates established in its proof.  This is what
+licenses comparing the analytic limit with the finite-$h$ Lyapunov infima of
+Appendix~\ref{app:numerics}.
+\end{proposition}
+
+\begin{proposition}[Sharp qubit value]
+\label{prop:qubit-sharp}
+For a qubit damping/dephasing dissipator with transverse and longitudinal
+Kubo--Mori rates $\Gamma_\perp\le\Gamma_\parallel$ and a transverse field,
+the strong-field infimum of the displacement ratio is
+\begin{equation}
+  \inf_{\rho_0}\lim_{h\to\infty}\frac{\J\,\EP}{r_0^2}
+  =\frac{2\Gamma_\perp}{\Gamma_\perp+\Gamma_\parallel}
+  =\frac{2}{1+R},\qquad R=\frac{\Gamma_\parallel}{\Gamma_\perp}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+The field rotates the two transverse/longitudinal axes into one another; the
+secular average symmetrises their rates to $\bar\Gamma=(\Gamma_\perp
++\Gamma_\parallel)/2$, so on the rotation plane $A=\bar\Gamma\,\id$.  The
+minimising $\delta_0$ is the slow ($\Gamma_\perp$) eigenmode, a common
+eigenvector of $A$ and $B$, whence $f=\Gamma_\perp/\bar\Gamma
+=2\Gamma_\perp/(\Gamma_\perp+\Gamma_\parallel)$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figure_displacement}
+\caption{The displacement Cram\'er--Rao ratio $\J\,\EP/r_0^2$.
+\textbf{(a)} For a qubit with $\sigma=\id/2$ and a single dissipative mode,
+the ratio stays $\ge1$ and saturates the bound only as $r_0\to0$
+(Theorem~\ref{thm:qubit-np}); the markers are the values
+$1.008,1.065,1.309$ at $r_0=0.3,0.7,0.95$ tabulated in
+Table~\ref{tab:checks}.
+\textbf{(b)} Under strong coherent driving the infimum of the ratio is
+governed by the relaxation anisotropy $R=\lambda_{\max}/\lambda_{\min}$: it
+equals exactly $2/(1+R)$ for a qubit (Proposition~\ref{prop:qubit-sharp})
+and is bounded below by the universal floor
+$1/R=\lambda_{\min}/\lambda_{\max}$ for any primitive dissipator
+(Theorem~\ref{thm:aniso}).  The shaded band is the qubit-accessible range;
+the marked point $R=2\mapsto2/3$ is the amplitude-damping example of
+\S\ref{sec:examples}.}
+\label{fig:ratio}
+\end{figure}
+
+\begin{remark}[Why $2/(1+R)$ is not universal in $d\ge3$]
+\label{rem:nonuniv}
+The qubit value $2\lambda_{\min}/(\lambda_{\min}+\lambda_{\max})$ is
+\emph{attainable} --- by the Hamiltonian $H=i[v_{\min},v_{\max}]$ --- only
+when $\{v_{\min},v_{\max},i[v_{\min},v_{\max}]\}$ closes into an $su(2)$, so
+that the extreme dissipative modes span a rotatable plane.  This holds
+automatically for $d=2$ but not in general: there are primitive dissipators
+in $d=3$ whose infimum lies strictly \emph{above}
+$2\lambda_{\min}/(\lambda_{\min}+\lambda_{\max})$.  In dimension $d\ge3$ the
+infimum is therefore not a function of $(\lambda_{\min},\lambda_{\max})$
+alone; it depends on the Lie-algebraic compatibility of the dissipative
+eigenmodes with the available Hamiltonian rotations.  The
+dimension-independent statement is the floor \eqref{eq:lbound}.
+\end{remark}
+
+\begin{remark}[Faithful $\sigma\neq\id/d$: set-up]
+When $[H,\sigma]\neq0$ the full stationary state $\sigma_{\rm full}(h)$
+drifts with $h$ (and $\sigma_{\rm full}\to\id/d$ as $h\to\infty$, the fast
+rotation symmetrising populations), so the linearised analysis must be run
+at $\sigma_{\rm full}(h)$ with the anisotropic Kubo--Mori metric.  The cubic
+violation of Proposition~\ref{prop:cubic} is then a distinct $O(\delta^3)$
+finite-amplitude effect, present already at $H=0$ when $\sigma\neq\id/2$,
+and logically independent of the coherent ($O(1)$) sector analysed above.
+\end{remark}
+
+For the qubit the analysis off the maximally mixed point can be carried out
+in full, extending Proposition~\ref{prop:qubit-sharp} to an arbitrary
+faithful stationary state.  The mechanism rests on a flatness property of the
+relative-entropy geometry.
+
+\begin{lemma}[Flatness of the Kubo--Mori metric at $\id/2$]
+\label{lem:kmflat}
+In Bloch coordinates $\rho=\tfrac12(\id+\bm m\cdot\bm\sigma)$ the qubit
+Kubo--Mori metric is
+\begin{equation}
+  G(\bm m)=g_\perp(m)\,\mathbb 1
+  +\bigl(g_\parallel(m)-g_\perp(m)\bigr)\,\hat{\bm m}\hat{\bm m}^\top,
+  \quad
+  g_\parallel(m)=\frac{1}{1-m^2},\ \ g_\perp(m)=\frac{\arctanh m}{m},
+  \label{eq:blochKM}
+\end{equation}
+with $m=|\bm m|$.  Both weights are even in $m$ with
+$g_\parallel(0)=g_\perp(0)$, so $G(\bm m)=G(0)+O(m^2)$ with $G(0)$ a positive
+multiple of $\mathbb 1$; in particular the gradient of $G$ vanishes at
+$\id/2$.
+\end{lemma}
+
+\begin{theorem}[Strong-driving infimum for the driven qubit]
+\label{thm:qubit-driven}
+Let $\DD$ be a primitive qubit QDB dissipator with faithful stationary state
+$\sigma$ and Kubo--Mori rates $\Gamma_\perp\le\Gamma_\parallel$, and let
+$\LL_h=-i[hH,\cdot]+\DD$ with $H$ a transverse field.  Then
+\begin{equation}
+  \inf_{\rho_0}\,\lim_{h\to\infty}\frac{\J\,\EP}{r_0^2}
+  =\frac{2\Gamma_\perp}{\Gamma_\perp+\Gamma_\parallel}=\frac{2}{1+R},
+  \qquad R=\frac{\Gamma_\parallel}{\Gamma_\perp},
+  \label{eq:qubit-driven}
+\end{equation}
+independently of $\sigma$ (of the equilibrium polarisation).
+\end{theorem}
+
+\begin{proof}
+Work on the Bloch sphere with longitudinal (stationary) axis $z$ and the
+drive generating rotations about $x$.  On traceless deviations $\bm d\in\R^3$
+the generator is $A_h=h\,\Omega+M$ with $\Omega^\top=-\Omega$,
+$\Omega\bm e_x=0$, and $M=-\mathrm{diag}(\Gamma_\perp,\Gamma_\perp,
+\Gamma_\parallel)\le0$.
+
+\emph{Fixed-point drift.}  The stationary Bloch vector
+$\bm n_h=-A_h^{-1}\bm b$, $\bm b=\Gamma_\parallel s\,\bm e_z$ ($s$ the
+equilibrium polarisation), is obtained from the $(y,z)$ block:
+\begin{equation}
+  \bm n_h=\Bigl(0,\ \tfrac{-h\,\Gamma_\parallel s}
+  {h^2+\Gamma_\perp\Gamma_\parallel},\
+  \tfrac{\Gamma_\perp\Gamma_\parallel s}{h^2+\Gamma_\perp\Gamma_\parallel}\Bigr),
+  \qquad m_h:=|\bm n_h|=O(1/h),\quad \sigma_h\to\id/2 .
+\end{equation}
+By Lemma~\ref{lem:kmflat}, $G_h:=G(\bm n_h)=G_0+E_h$ with $G_0\propto\mathbb 1$
+and $E_h=O(m_h^2)=O(1/h^2)$.  Since the ratio is invariant under a global
+rescaling of the metric we set $G_0=\mathbb 1$.
+
+\emph{The three functionals.}  Fix a unit $\bm d_0$ and let
+$\bm d(t)=e^{tA_h}\bm d_0$.  Then $r_0=\tfrac12\langle\bm d_0,G_h\bm d_0\rangle
+=\tfrac12+O(1/h^2)$.  As $\Omega$ is $G_0$-skew, $\operatorname{sym}(G_0A_h)=M$
+and the cross term is $-\langle\bm d_0,\operatorname{sym}(E_h\,h\Omega)
+\bm d_0\rangle=O(h\cdot h^{-2})=O(1/h)$, so the \emph{instantaneous} rate is
+\begin{equation}
+  \EP=\langle\bm d_0,(-M)\bm d_0\rangle+O(1/h).
+\end{equation}
+For the displacement, pass to the rotating frame
+$\tilde{\bm d}=e^{-ht\Omega}\bm d$: the matrix $e^{-ht\Omega}M e^{ht\Omega}
+=\bar M+M_{\rm osc}(t)$ has time-average
+$\bar M=-\mathrm{diag}(\Gamma_\perp,\bar\Gamma,\bar\Gamma)$,
+$\bar\Gamma=(\Gamma_\perp+\Gamma_\parallel)/2$, and a zero-mean part
+$M_{\rm osc}(t)$ of period $\pi/h$ with primitive $\int_0^t M_{\rm osc}
+=O(1/h)$ uniformly.  Both $\bar M$ and $M(t)$ are exponentially stable
+($\|e^{\bar M t}\|\le e^{-\Gamma_\perp t}$); Duhamel against the bounded
+oscillation gives $\tilde{\bm d}(t)=e^{\bar M t}\bm d_0+O(1/h)$ uniformly on
+$[0,\infty)$, so, since $G_0$ is rotation invariant,
+\begin{equation}
+  \J=\tfrac12\!\int_0^\infty\!\!\langle e^{\bar M t}\bm d_0,
+  e^{\bar M t}\bm d_0\rangle\,dt+O(1/h)
+  =\tfrac12\langle\bm d_0,(-2\bar M)^{-1}\bm d_0\rangle+O(1/h).
+\end{equation}
+The metric tilt contributes
+$\tfrac12\int_0^\infty e^{-2\bar\Gamma t}\langle e^{ht\Omega}\bm d_0,E_h\,
+e^{ht\Omega}\bm d_0\rangle dt$; its isotropic part gives a static
+$O(\|E_h\|)=O(1/h^2)$ term and its traceless part an oscillatory integral
+$\int_0^\infty e^{-2\bar\Gamma t}\cos(2ht{+}\varphi)\,dt=O(1/h)$ times
+$O(1/h^2)$, so the whole contribution is $O(1/h^2)$.  The decisive point:
+the metric tilt $E_h$, forced to start at $O(1/h^2)$ by
+Lemma~\ref{lem:kmflat}, contributes $O(1/h)$ to $\EP$ and $O(1/h^2)$ to
+$\J$, and so drops out of the limit; the polarisation $s$ enters only
+through $\bm n_h$, hence only through $E_h$, which is why the limit is
+independent of $\sigma$.
+
+\emph{The infimum.}  In the limit the ratio for an eigen-axis $\bm d_0$ is
+$\langle\bm d_0,(-\bar M)^{-1}\bm d_0\rangle\,\langle\bm d_0,(-M)\bm d_0
+\rangle$.  The axis $\bm e_x$ gives $\Gamma_\perp/\Gamma_\perp=1$; in the
+$\bar M$-isotropic $(y,z)$ plane the value is
+$\langle\bm d_0,(-M)\bm d_0\rangle/\bar\Gamma$, minimised on the slow
+direction $\bm e_y$ at $\Gamma_\perp/\bar\Gamma
+=2\Gamma_\perp/(\Gamma_\perp+\Gamma_\parallel)$.  As
+$\Gamma_\perp\le\bar\Gamma$ this is the infimum, giving
+\eqref{eq:qubit-driven}.
+\end{proof}
+
+\begin{remark}[Dimension $d\ge3$]
+\label{rem:d3open}
+The proof rests on two qubit-specific facts: $\sigma_h\to\id/d$ and the
+flatness of Lemma~\ref{lem:kmflat}.  Neither survives in general for
+$d\ge3$ --- the secular-averaged dissipator need not fix the maximally mixed
+state, and the Kubo--Mori metric is not flat at a non-central fixed point.
+Consistently with Remark~\ref{rem:nonuniv}, the value $2/(1+R)$ is then
+\emph{not} universal; the dimension-independent statement that survives is
+the floor \eqref{eq:lbound}, $\inf\ge\lambda_{\min}/\lambda_{\max}$.  The
+exact strong-driving infimum for $d\ge3$ with $\sigma\neq\id/d$ remains open.
+\end{remark}
+
+% =====================================================================
+\section{Relation to mixing times: the displacement constant}
+\label{sec:mixing}
+
+The displacement functional is a global relaxation timescale, so it is
+naturally bracketed by the two standard rates of a primitive QMS: the
+spectral gap (Poincar\'e constant) and the modified logarithmic Sobolev
+(MLSI) constant.  Recall \cite{Gross1975,KastoryanoTemme2013,CarlenMaas2017,GaoRouze2022,WirthZhang2021} that the
+generator satisfies MLSI with constant $\alpha>0$ if
+$\EP(\rho)\ge2\alpha\,S(\rho\|\sigma)$ for all $\rho$.
+
+\begin{proposition}[Displacement bound from MLSI and the gap]
+\label{prop:mlsi}
+Let $\LL$ be primitive with spectral gap $\lambda_1>0$ \textup(smallest
+non-zero relaxation rate\textup).
+\begin{enumerate}
+\item[(i)] If MLSI holds with constant $\alpha$, then
+$\displaystyle\J(\rho)\le\frac{1}{2\alpha}\,S(\rho\|\sigma)$ for every state.
+\item[(ii)] For deviations in the linear regime, with Kubo--Mori rates in
+$[\lambda_1,\lambda_{\max}]$,
+$\displaystyle\frac{1}{2\lambda_{\max}}\le\frac{\J(\rho)}{S(\rho\|\sigma)}
+\le\frac{1}{2\lambda_1}$.
+\end{enumerate}
+Consequently the \emph{displacement constant}
+$\kappa:=\sup_\rho\J(\rho)/S(\rho\|\sigma)$ obeys
+$\tfrac1{2\lambda_{\max}}\le\kappa\le\tfrac1{2\alpha}$, and since
+$\alpha\le\lambda_1$ in general, $\kappa$ interpolates between the gap and the
+MLSI constant.
+\end{proposition}
+
+\begin{proof}
+(i) MLSI gives $\dot S=-\EP\le-2\alpha S$, so $S(t)\le r_0e^{-2\alpha t}$ and
+$\J=\int_0^\infty S\le r_0/(2\alpha)$.  (ii) In the linear regime
+$S(t)=\tfrac12\sum_jw_je^{-2\lambda_jt}$, so $\J/r_0=\bigl(\sum_jw_j/
+\lambda_j\bigr)/\bigl(2\sum_jw_j\bigr)$, a weighted average of
+$1/(2\lambda_j)$, which lies in $[1/(2\lambda_{\max}),1/(2\lambda_1)]$.
+\end{proof}
+
+Thus $\J$ is, up to the constant $\kappa$, an integrated relaxation time
+that is finite exactly when the gap is positive and is controlled from above
+by the MLSI constant.  This places the displacement functional inside the
+mixing-time machinery for quantum Markov semigroups
+\cite{KastoryanoTemme2013,BardetRouze2022}: a bound on $\kappa$ is implied by
+any MLSI estimate, while the Cram\'er--Rao inequality of
+\S\ref{sec:lcd} constrains $\kappa$ from the geometry of a single
+trajectory rather than from a global functional inequality.
+
+% =====================================================================
+\section{Examples}
+\label{sec:examples}
+
+\subsection{Qubit amplitude damping at infinite temperature}
+For $\sigma=\id/2$, jump operator $L=\sqrt{\gamma}\,\sigma_-$ together with
+its balance partner, the Bloch rates are
+$\Gamma_\parallel=\gamma$, $\Gamma_\perp=\gamma/2$, so $R=2$ and the bound
+$\J\,\EP\ge r_0^2$ holds non-perturbatively (Theorem~\ref{thm:qubit-np}).
+Adding a strong transverse field drives the displacement ratio to its sharp
+value $2/(1+R)=2/3$ (Proposition~\ref{prop:qubit-sharp}): the integral bound
+is violated by exactly one third.  Pure dephasing ($\Gamma_\parallel
+\to\infty$ relative to $\Gamma_\perp$) gives $R\to\infty$ and unbounded
+violation.
+
+\subsection{Thermal qubit}
+For $\sigma=\mathrm{diag}(p,1-p)$, $p\neq\tfrac12$, the bound already fails at
+$O(\delta^3)$ with $H=0$, by the cubic moment
+$M_3(\delta)\propto(\sigma_1^{-2}-\sigma_2^{-2})$ of
+Proposition~\ref{prop:cubic}: relaxation is no longer log-convex.  Switching
+on a transverse field, the coherent-sector infimum converges to $2/(1+R)$
+with $R$ the Kubo--Mori rate ratio, independently of $p$; the population
+(cubic) and coherence mechanisms add without interference.
+
+\subsection{Quantum optical semigroup}
+For the damped oscillator with dephasing rate $\gamma$, the relaxation
+spectrum on the trace-class operators is
+$\{-i\omega(n-m)-\tfrac{\gamma}{2}(n+m)\}$, so the spectral gap is
+$\gamma/2$, independent of the mean occupation $\bar n$.  The displacement
+functional is finite and the $\chi^2$ bound (Theorem~\ref{thm:chi2}) holds;
+the relative-entropy bound holds only in the projections onto the LCD class.
+
+% =====================================================================
+\section{Discussion}
+\label{sec:disc}
+
+The displacement functional packages the global relaxation of a quantum
+Markov semigroup into a single number whose product with the initial rate is
+compared to the squared initial divergence.  For the $\chi^2$ divergence the
+resulting Cram\'er--Rao bound is universal and follows from the
+self-adjointness of detailed-balance generators.  For the relative entropy
+the bound is exceptional: it holds for every generator and every state
+precisely on the qubit maximally mixed geometry, where every relaxation curve
+is log-convex, and for any other geometry it fails for a suitable generator
+through an explicit cubic moment.  For a fixed generator the boundary is
+finer---the vanishing of the trilinear polarisation of that moment on every
+relaxation mode (Remark~\ref{rem:pergen})---so universality is a property of
+the (generator, geometry) pair, with $(2,\id/2)$ the unique geometry that
+works for all generators.  The admissible class is exactly the one on which
+entropy production and the $\chi^2$ rate coincide to all relevant orders.
+
+The violation of the relative-entropy bound is not arbitrary.  Once one adds
+coherent driving, the violation is governed by a single
+spectral quantity, the relaxation anisotropy $R$ measured in the
+Kubo--Mori metric: it is absent for isotropic dissipation, equals $2/(1+R)$
+for a qubit, and is bounded below by $1/R$ in any dimension for a primitive
+dissipator.  Unbounded violation requires either a diverging rate ratio or a
+decoherence-free mode that the Hamiltonian feeds into the dissipative
+sector.  This gives a sharp, mechanism-level reading of the
+population/coherence decomposition of entropy production
+\cite{SantosLandiPaternostro2019} and is complementary to the revival of
+contractivity under added Hamiltonians analysed in \cite{LaRacuente2022};
+the relevant classical relaxation bounds \cite{VanVuSaito2021} do not survive
+quantisation in the present form.
+
+The displacement functional is more than a convenient summary.  Operationally
+it is the first moment of the entropy-production rate, so $\J/r_0$ is the mean
+time at which the total irreversibility $r_0$ is generated, and the
+Cram\'er--Rao bound becomes the assertion that this mean time cannot fall
+below the initial relaxation time.  Structurally it interpolates between the
+two canonical relaxation rates: finite precisely at positive spectral gap and
+bounded by the modified logarithmic-Sobolev constant
+(\S\ref{sec:mixing}).  This last point connects the functional to the
+mixing-time programme for open quantum systems
+\cite{KastoryanoTemme2013,CarlenMaas2017,BardetRouze2022}.  We emphasise that,
+despite its resemblance to a thermodynamic uncertainty relation, the bound
+involves no current and no fluctuations; it is a deterministic
+Cram\'er--Rao inequality for the relaxation curve, and the connection to the
+stochastic-thermodynamics literature \cite{BaratoSeifert2015,Hasegawa2021,DechantSasa2018} is
+one of structural analogy rather than identity.
+
+Several directions remain open.  First, the per-generator boundary of
+Remark~\ref{rem:pergen} invites a formal theorem: the necessity direction
+(some $T(v_k,v_k,\cdot)\neq0$ forces a small violation) follows from the
+two-mode tuning used there, but the sufficiency direction---that
+$T(v_k,v_k,\cdot)\equiv0$ on every mode rules out violation at \emph{all}
+amplitudes---is so far established perturbatively and numerically, and a
+non-perturbative proof would complete the per-generator classification and
+characterise the family of admissible generators outside the LCD class (the
+Hadamard-type examples at $\sigma=\id/d$ being the first instances).  Second,
+the classification is tied to the Umegaki relative entropy through the
+Kubo--Mori metric; identifying which monotone (contractive) divergences
+preserve the same $(d,\sigma)$ boundary, and whether some divergence makes the
+bound universal, is a natural sequel.  Third, while the qubit is now completely
+settled (Theorem~\ref{thm:qubit-driven}), a closed expression for the
+strong-coupling infimum in $d\ge3$ would require resolving the
+Lie-algebraic compatibility between dissipative modes and Hamiltonian
+rotations (Remark~\ref{rem:d3open}).  Finally, while the present results are
+stated for primitive generators, the decoherence-free case---where the
+displacement functional remains finite while entropy production vanishes---
+deserves a separate treatment, as it furnishes the strongest violations.
+
+\begin{acknowledgments}
+The author thanks Sebasti\'an for the numerical verifications underlying
+Sections~\ref{sec:lcd} and~\ref{sec:aniso}.
+\end{acknowledgments}
+
+\section*{Data Availability Statement}
+The data and code that support the findings of this study are openly
+available in the GitHub repository \texttt{displacement-functional}
+[URL/DOI to be inserted by the author].  Every numerical statement in the
+paper is reproduced by the self-contained script
+\texttt{reproduce\_numerics.py} contained therein; the script verifies each
+quoted value against an explicit tolerance and returns a nonzero exit code
+on any failure.
+
+% =====================================================================
+\appendix
+\section{Numerical verification}
+\label{app:numerics}
+
+Every numerical statement in the paper is reproduced by a single
+self-contained script (\texttt{reproduce\_numerics.py}, available at the
+repository \texttt{displacement-functional}); each claim is checked against
+the quoted value with an explicit tolerance.  We summarise the protocols and
+the outcomes.
+
+\subsection{Protocols}
+
+\paragraph{Linearised generators.}
+On the real space of traceless Hermitian deviations we use the generalised
+Gell-Mann basis $\{B_a\}_{a=1}^{d^2-1}$ with $\Tr(B_aB_b)=2\delta_{ab}$.  A
+GKLS generator $\LL$ is represented by the matrix
+$\hat\LL_{ab}=\tfrac12\Tr[B_a\,\LL(B_b)]$; the dissipative and Hamiltonian
+parts $\hat\DD$ and $\hat L_H=-i[H,\cdot]$ are assembled the same way.  At
+$\sigma=\id/d$ the Kubo--Mori metric is the identity in this basis; for
+$\sigma\neq\id/d$ it is computed as the Hessian of $S(\sigma+\sum_ax_aB_a\|
+\sigma)$ by a centred fourth-order difference.
+
+\paragraph{Secular projection and Lyapunov solve.}
+The secular average $\overline{\hat\DD}=\sum_kP_k\hat\DD P_k$ is computed
+exactly by diagonalising $\hat L_H$ and masking the matrix elements of
+$\hat\DD$ between eigenvectors of unequal eigenvalue.  The displacement
+functional in the linear regime uses
+$\J=\tfrac12\langle\delta_0,Y_h\delta_0\rangle$ with $Y_h$ from the Lyapunov
+equation $\hat L_h^\top Y_h+Y_h\hat L_h=-G$ (\texttt{scipy.linalg.\allowbreak
+solve\_lyapunov}); the strong-coupling limit $A^{+}$ is obtained from the
+pseudo-inverse of $-\overline{\hat\DD}$ on its range.
+
+\paragraph{Qubit relaxation curves.}
+For $d=2$ the full nonlinear relaxation $S(t)=\phi(r(t))$ uses the binary
+profile $\phi(r)=\tfrac{1+r}{2}\log(1+r)+\tfrac{1-r}{2}\log(1-r)$ with
+$r(t)^2=\sum_kc_k^2e^{-2\Gamma_kt}$; integrals are evaluated by adaptive
+quadrature with an analytic slow-mode tail $\int_T^\infty\!\phi\,dt\approx
+\sum_kc_k^2e^{-2\Gamma_kT}/(4\Gamma_k)$.  The MLSI constant is estimated as
+$\alpha=\inf_\rho\EP(\rho)/2S(\rho\|\sigma)$ over a dense state sample.
+
+\subsection{Outcomes}
+
+All checks pass.  The non-trivial ones are collected in
+Table~\ref{tab:checks}.
+
+\begin{table}[ht]
+\caption{Reproduced numerical claims (selected).  ``CM'' = complete
+monotonicity; ``g'' = gapped (primitive) dissipator on $\C^3$.}
+\label{tab:checks}
+\begin{ruledtabular}
+\begin{tabular}{lll}
+Claim & Quantity & Verified value\\
+\hline
+Prop.~\ref{prop:moments}      & $\int_0^\infty\!\EP\,dt-r_0$ & $<10^{-4}$ \\
+                              & $\J-\int_0^\infty\!t\EP\,dt$ & $<10^{-4}$ \\
+                              & $\langle t\rangle_\EP,\ 1/\lambda(0)$ & $3.21\ge3.11$ \\
+Prop.~\ref{prop:hierarchy}    & $M_n\,\lambda(0)^n/(n!\,r_0)$, $n{\le}4$ & $\ge1$ (eq.\ if 1 mode) \\
+Prop.~\ref{prop:cubic}        & cubic coefficient & $-1/72$ (symbolic) \\
+Thm~\ref{thm:lcd} (necess.)   & reset gen.\ \eqref{eq:reset}, $\sigma{=}(.5,.3,.2)$ & $0.998<1$ \\
+Rem.~\ref{rem:pergen}         & $d{=}4$, $\sigma{=}\id/4$ Hadamard-type & $\ge1$ (bound holds) \\
+Lemma~\ref{lem:hmono}         & $w\cosh w-\sinh w$ & $>0$ on $(0,\infty)$ \\
+                              & $\sinh2a/(\sinh2a{+}2a)$ & increasing, $\tfrac12\!\to\!1$ \\
+                              & $h(0^{+})$ & $2.00000$ \\
+Thm~\ref{thm:qubit-np}        & $\J\EP/r_0^2$ ($r_0{=}.3,.7,.95$) & $1.008,1.065,1.309$ \\
+                              & $\inf$ over $1500$ traj. & $1.0006\ (\ge1)$ \\
+Lemma~\ref{lem:averaging}     & $h\|Y_h-\tfrac12A^{+}\|$ & const ($O(1/h)$) \\
+                              & commutant form & $O(1/h^2)$ \\
+Thm~\ref{thm:aniso}           & $\lambda_{\min}/\lambda_{\max}\le\inf$ & holds (A,G1,G2,G3) \\
+                              & case A $\inf$ ($h{\to}\infty$) & $0.3650$ \\
+Prop.~\ref{prop:qubit-sharp}  & qubit $2/(1{+}R)$, $R{=}2$ & $0.666667$ \\
+Remark (non-univ.)            & G2 attained value & $0.500\neq0.267$ \\
+Thm~\ref{thm:qubit-driven}     & thermal qubit, $h{=}0$ & $1.000$ (no coh.\ viol.) \\
+                              & thermal qubit, $h{\to}\infty$ & $0.6667$ \\
+Prop.~\ref{prop:mlsi}         & $\J\le r_0/(2\alpha)$ & holds \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+The averaging rates in Table~\ref{tab:checks} confirm Lemma~\ref{lem:averaging}
+quantitatively: $h\,\|Y_h-\tfrac12A^{+}\|_F$ is constant to four digits over
+$h\in\{32,64,128,256\}$ (so the operator error is $O(1/h)$), while the
+quadratic form $\langle\delta_0,Y_h\delta_0\rangle$ converges as $O(1/h^2)$
+for $\delta_0$ in the commutant of $\hat L_H$ and as $O(1/h)$ for a generic
+$\delta_0$, exactly as predicted by the decomposition
+$\mathrm{Sym}=\ker\mathsf K\oplus\operatorname{ran}\mathsf K$.
+
+
+\bibliography{displacement}
+
+\end{document}
